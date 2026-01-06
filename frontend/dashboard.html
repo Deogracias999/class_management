@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script type="text/javascript">
+  // This is a CodeSandbox injection script that's used to
+  // add navigation and inspector functionality to the preview
+  (function () {
+    // 1) Get the <script> tag that's currently running:
+    var me = document.currentScript;
+
+    // 2) Create the blocking‐style <script> to load:
+    var script = document.createElement("script");
+    script.src = "https://codesandbox.io/p/preview-protocol.js";
+
+    // By default a dynamically‐inserted <script> is async=true.
+    // Turn async off to make it behave like a normal blocking <script>:
+    script.async = false;
+    // (Do NOT set defer.)
+
+    // 3) Insert it immediately after the current <script>:
+    me.parentNode.insertBefore(script, me);
+  })();
+
+  const isIFramePreview = window.top !== window.self;
+
+  // Only run this script in editor context
+  if (isIFramePreview) {
+    // This script is used to enable Chrome DevTools functionality
+    (function () {
+      var script = document.createElement("script");
+      script.src =
+        "https://codesandbox.io/p/chrome-devtool/protocol/index.js";
+
+      script.onload = () => {
+        const devtoolProtocol = window.chobitsu;
+        if (devtoolProtocol) {
+          window.addEventListener("message", (event) => {
+            const { type, data } = event.data;
+
+            if (type === "FROM_DEVTOOL") {
+              devtoolProtocol.sendRawMessage(data);
+            }
+          });
+
+          devtoolProtocol.setOnMessage((data) => {
+            if (data.includes('"id":"tmp')) {
+              return;
+            }
+
+            window.parent.postMessage({ type: "TO_DEVTOOL", data }, "*");
+          });
+
+          devtoolProtocol.sendRawMessage(
+            `{"id":5,"method":"Runtime.enable","params":{}}`
+          );
+        }        
+      }
+
+      (document.head || document.documentElement).prepend(script);
+    })();
+  }
+
+  if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined") {
+    let nextID = 0;
+    let hook = (__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+      renderers: new Map(),
+      supportsFiber: true,
+      inject: (renderer) => {
+        const id = nextID++;
+        hook.renderers.set(id, renderer);
+        return id;
+      },
+      onScheduleFiberRoot() {},
+      onCommitFiberRoot() {},
+      onCommitFiberUnmount() {},
+    });
+  }
+
+  document.currentScript.remove();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Gestion Pédagogique</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Gestion Pédagogique</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="formateurs">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Formateurs</span>
+                </a>
+                <a href="#" class="nav-item" data-section="promotions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Promotions</span>
+                </a>
+                <a href="#" class="nav-item" data-section="etudiants">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Étudiants</span>
+                </a>
+                <a href="#" class="nav-item" data-section="espaces">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                    <span>Espaces</span>
+                </a>
+                <a href="#" class="nav-item" data-section="assign-formateurs">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <span>Assigner Formateurs</span>
+                </a>
+                <a href="#" class="nav-item" data-section="assign-etudiants">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Inscrire Étudiants</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="formateurs-section" class="section active">
+                <div class="section-header">
+                    <h1>Gestion des Formateurs</h1>
+                    <button class="btn btn-primary" onclick="openFormateurModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouveau Formateur
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="formateurs-search" placeholder="Rechercher un formateur..." onkeyup="filterFormateurs()">
+                </div>
+                <div class="table-container">
+                    <table id="formateurs-table">
+                        <thead>
+                            <tr>
+                                <th>Nom Complet</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Spécialité</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="formateurs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="promotions-section" class="section">
+                <div class="section-header">
+                    <h1>Gestion des Promotions</h1>
+                    <button class="btn btn-primary" onclick="openPromotionModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouvelle Promotion
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="promotions-search" placeholder="Rechercher une promotion..." onkeyup="filterPromotions()">
+                </div>
+                <div class="table-container">
+                    <table id="promotions-table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Année Début</th>
+                                <th>Filière</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="promotions-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="etudiants-section" class="section">
+                <div class="section-header">
+                    <h1>Gestion des Étudiants</h1>
+                    <button class="btn btn-primary" onclick="openEtudiantModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouvel Étudiant
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="etudiants-search" placeholder="Rechercher un étudiant..." onkeyup="filterEtudiants()">
+                </div>
+                <div class="table-container">
+                    <table id="etudiants-table">
+                        <thead>
+                            <tr>
+                                <th>Nom Complet</th>
+                                <th>Email</th>
+                                <th>Matricule</th>
+                                <th>Téléphone</th>
+                                <th>Promotions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="etudiants-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="espaces-section" class="section">
+                <div class="section-header">
+                    <h1>Gestion des Espaces Pédagogiques</h1>
+                    <button class="btn btn-primary" onclick="openEspaceModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouvel Espace
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="espaces-search" placeholder="Rechercher un espace..." onkeyup="filterEspaces()">
+                </div>
+                <div class="table-container">
+                    <table id="espaces-table">
+                        <thead>
+                            <tr>
+                                <th>Nom Matière</th>
+                                <th>Code</th>
+                                <th>Coefficient</th>
+                                <th>Formateurs</th>
+                                <th>Promotions</th>
+                                <th>Étudiants</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="espaces-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="assign-formateurs-section" class="section">
+                <div class="section-header">
+                    <h1>Assigner Formateurs aux Espaces</h1>
+                </div>
+                <div class="assign-container">
+                    <div class="assign-form">
+                        <div class="form-group">
+                            <label>Espace Pédagogique</label>
+                            <select id="assign-espace-select" onchange="loadAssignedFormateurs()">
+                                <option value="">-- Sélectionner un espace --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Formateur</label>
+                            <select id="assign-formateur-select">
+                                <option value="">-- Sélectionner un formateur --</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="addFormateurToEspace()">Ajouter le formateur</button>
+                    </div>
+                    <div class="assigned-list">
+                        <h3>Formateurs assignés</h3>
+                        <div id="assigned-formateurs-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="assign-etudiants-section" class="section">
+                <div class="section-header">
+                    <h1>Inscrire Étudiants aux Espaces</h1>
+                </div>
+                <div class="assign-container">
+                    <div class="assign-subsection">
+                        <h3>Ajouter une promotion entière</h3>
+                        <div class="assign-form">
+                            <div class="form-group">
+                                <label>Espace Pédagogique</label>
+                                <select id="assign-espace-promo-select" onchange="loadAssignedPromotions()">
+                                    <option value="">-- Sélectionner un espace --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Promotion</label>
+                                <select id="assign-promotion-select">
+                                    <option value="">-- Sélectionner une promotion --</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="addPromotionToEspace()">Ajouter toute la promotion</button>
+                        </div>
+                        <div class="assigned-list">
+                            <h4>Promotions inscrites</h4>
+                            <div id="assigned-promotions-list"></div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="assign-subsection">
+                        <h3>Ajouter des étudiants individuellement</h3>
+                        <div class="assign-form">
+                            <div class="form-group">
+                                <label>Espace Pédagogique</label>
+                                <select id="assign-espace-etudiant-select" onchange="loadAssignedEtudiants()">
+                                    <option value="">-- Sélectionner un espace --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Promotion (pour filtrer)</label>
+                                <select id="filter-promotion-select" onchange="loadEtudiantsByPromotion()">
+                                    <option value="">-- Toutes les promotions --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Étudiants</label>
+                                <div id="etudiants-checkboxes" class="checkbox-group"></div>
+                            </div>
+                            <button class="btn btn-primary" onclick="addEtudiantsToEspace()">Ajouter les étudiants sélectionnés</button>
+                        </div>
+                        <div class="assigned-list">
+                            <h4>Étudiants inscrits</h4>
+                            <div id="assigned-etudiants-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()"></div>
+    <div id="modal" class="modal"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
